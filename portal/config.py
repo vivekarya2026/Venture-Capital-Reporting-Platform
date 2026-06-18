@@ -1,12 +1,18 @@
 """Application settings loaded from environment variables."""
 from __future__ import annotations
 
+import secrets as _secrets
+
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    secret_key: str = Field(..., description="Signing key for session cookies")
+    # Auto-generated if unset so a fresh deploy can't crash on a missing secret.
+    # A blueprint/host that injects stable values (Render generateValue) or a
+    # local .env still takes precedence; the factory is only a fallback.
+    secret_key: str = Field(default_factory=lambda: _secrets.token_hex(32),
+                            description="Signing key for session cookies")
     database_url: str = Field("sqlite+aiosqlite:///./kstreet.db")
     portal_base_url: str = Field("http://localhost:8000")
 
@@ -23,9 +29,12 @@ class Settings(BaseSettings):
     app_password: str | None = Field(None, description="Basic-auth password; unset disables the gate (local default)")
 
     output_dir: str = Field("./output")
-    encryption_key: str = Field(..., description="Fernet key for encrypting secrets at rest")
+    # Optional: if unset, crypto.py generates an ephemeral Fernet key (secrets in
+    # Settings won't survive a restart). Set a stable key for persistence.
+    encryption_key: str | None = Field(None, description="Fernet key for encrypting secrets at rest")
 
-    operator_api_key: str = Field(..., description="Static bearer token for operator endpoints")
+    operator_api_key: str = Field(default_factory=lambda: _secrets.token_urlsafe(32),
+                                  description="Static bearer token for operator endpoints")
 
     # LLM provider — local by default (LM Studio, OpenAI-compatible, no key, no
     # egress). Swappable to OpenAI / Anthropic / Google in Settings without code.

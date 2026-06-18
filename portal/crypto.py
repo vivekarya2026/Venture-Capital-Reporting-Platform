@@ -8,19 +8,33 @@ first use.
 """
 from __future__ import annotations
 
+import logging
+
 from cryptography.fernet import Fernet, InvalidToken
 
 from .config import settings
 
+log = logging.getLogger("kstreet.crypto")
+
 
 def _build_fernet() -> Fernet:
+    key = settings.encryption_key
+    if not key:
+        # No key configured (e.g. a stateless cloud deploy): generate an ephemeral
+        # one so the app still boots. Secrets stored in Settings (LLM/SMTP/Tavily)
+        # won't survive a restart — set a stable ENCRYPTION_KEY for persistence.
+        log.warning(
+            "ENCRYPTION_KEY not set — using an ephemeral key for this process; "
+            "stored secrets will not persist across restarts."
+        )
+        return Fernet(Fernet.generate_key())
     try:
-        return Fernet(settings.encryption_key.encode())
+        return Fernet(key.encode())
     except Exception as exc:  # invalid/short key
         raise RuntimeError(
             "ENCRYPTION_KEY is not a valid Fernet key. Generate one with "
             "`python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"` "
-            "and set it in .env."
+            "and set it in .env (or leave it unset to use an ephemeral key)."
         ) from exc
 
 
