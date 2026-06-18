@@ -1,4 +1,4 @@
-# K Street Capital — Venture Reporting Platform
+# Venture Reporting Platform
 
 Turns the syndicate workbook into accurate, branded investor and syndicate PDFs in
 minutes, with a local LLM writing the narrative and explaining reconciliation gaps.
