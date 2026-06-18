@@ -1,0 +1,6 @@
+{# Inline MOIC mini-bar for table cells. Scale: 0–3x maps to 0–100%; ≥3x clamps. #}
+{% macro moic_bar(m) -%}
+{%- set capped = (3.0 if (m and m > 3.0) else (m or 0)) -%}
+{%- set pct = (capped / 3.0 * 100) | round(0, 'floor') | int -%}
+<span class="moic-cell"><span class="moic-track"><span class="moic-fill{% if not m or m < 1 %} below{% endif %}" style="width:{{ pct }}%"></span></span><span class="moic-num">{{ m | moic }}</span></span>
+{%- endmacro %}

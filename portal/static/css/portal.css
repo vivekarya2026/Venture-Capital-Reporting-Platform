@@ -1,0 +1,172 @@
+/* K Street Capital — shared dark-glass theme (operator dashboard + investor portal).
+   Futuristic 2026 system: deep navy-black backdrop, frosted-glass panels,
+   indigo/cyan accents, layered shadows. PDF statements are styled separately. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0A0E1A;
+  --bg-glow-1:   rgba(99, 102, 241, 0.18);   /* indigo */
+  --bg-glow-2:   rgba(6, 182, 212, 0.12);    /* cyan   */
+
+  --surface-1:   rgba(255, 255, 255, 0.05);
+  --surface-2:   rgba(255, 255, 255, 0.08);
+  --surface-3:   rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.12);
+
+  --accent:      #6366F1;   /* indigo */
+  --accent-2:    #8B5CF6;   /* purple */
+  --cyan:        #06B6D4;
+  --ok:          #10B981;
+  --warn:        #F59E0B;
+  --err:         #F87171;
+
+  --text:        #FFFFFF;
+  --text-87:     rgba(255, 255, 255, 0.87);
+  --text-60:     rgba(255, 255, 255, 0.60);
+  --text-38:     rgba(255, 255, 255, 0.38);
+
+  --radius:      16px;
+  --radius-sm:   10px;
+  --font-body:   'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:   'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  --shadow-1:    0 2px 4px rgba(0,0,0,0.25), 0 10px 28px rgba(0,0,0,0.32);
+  --shadow-2:    0 16px 40px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.30);
+
+  /* legacy aliases so older class names keep working */
+  --navy: var(--surface-2);
+  --navy-light: var(--surface-3);
+  --muted: var(--text-60);
+  --border: var(--glass-border);
+  --white: var(--text);
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-87);
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 560px at 12% -12%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(900px 480px at 102% -4%, var(--bg-glow-2), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Brand header → glass bar ── */
+.brand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  color: var(--text);
+  background: var(--surface-1);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #ffffff, var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.logout-link { color: var(--text-60); text-decoration: none; font-size: 13px; }
+.logout-link:hover { color: var(--text); }
+
+/* ── Login / magic-link panel ── */
+.login-container {
+  max-width: 440px;
+  margin: 80px auto;
+  padding: 40px;
+  background: var(--surface-2);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-2), inset 0 1px 0 rgba(255,255,255,0.10);
+}
+.login-container h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.login-container p { color: var(--text-60); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+
+/* ── Form controls ── */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-60);
+  margin-bottom: 6px;
+}
+.form-group input[type="email"],
+.form-group input[type="text"],
+.form-group input[type="password"],
+.form-group input[type="date"] {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+.form-group input::placeholder { color: var(--text-38); }
+.form-group input:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.form-group input[type="file"] {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text-60);
+  background: var(--surface-1);
+  border: 1px dashed var(--glass-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+}
+
+/* ── Primary button (gradient + glow) ── */
+.btn-primary {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  padding: 13px 24px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.40);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(99,102,241,0.55); }
+.btn-primary:active { transform: scale(0.98); }
+
+/* ── Investor statement view ── */
+.statement-container { max-width: 640px; margin: 56px auto; padding: 0 24px; }
+.statement-container h1 { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.statement-quarter {
+  font-size: 13px; color: var(--cyan); text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 8px;
+}
+.investor-name { font-size: 18px; font-weight: 600; color: var(--text-87); margin-bottom: 32px; }
+.download-section { margin: 32px 0; }
+.download-section .btn-primary { width: auto; display: inline-block; padding: 14px 32px; }
+.disclaimer { font-size: 11px; color: var(--text-38); margin-top: 40px; line-height: 1.6; }

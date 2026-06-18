@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_macros.html" import moic_bar %}
+
+{% block title %}K Street Capital — {{ quarter }} Syndicate Report{% endblock %}
+
+{% block report_meta %}
+  Syndicate Portfolio Report<br>
+  {{ quarter }}<br>
+  2022 Vintage
+{% endblock %}
+
+{% block content %}
+<div class="lead">Syndicate Portfolio Report</div>
+<div class="lead-sub">{{ quarter }} &middot; all figures at the fund level &middot; {{ portfolio.deal_metrics | length }} companies</div>
+
+{# 1 ── Headline ── #}
+<div class="kpi-hero">
+  <div class="kpi-primary">
+    <div class="k-label">Total value</div>
+    <div class="k-figure">{{ total_value | currency }}</div>
+    <div class="k-note">{{ tvpi | moic }} TVPI on {{ portfolio.total_invested | currency }} invested</div>
+  </div>
+  <div class="kpi-tiles">
+    <div class="kpi-tile"><div class="k-label">Gross MOIC</div><div class="k-value">{{ portfolio.gross_moic | moic }}</div></div>
+    <div class="kpi-tile"><div class="k-label">Gross IRR</div><div class="k-value">{{ portfolio.gross_irr | pct }}</div></div>
+    <div class="kpi-tile"><div class="k-label">DPI &middot; distributed</div><div class="k-value">{{ dpi | moic }}</div></div>
+    <div class="kpi-tile"><div class="k-label">RVPI &middot; unrealized</div><div class="k-value">{{ rvpi | moic }}</div></div>
+  </div>
+</div>
+
+{# 2 ── The lead, in words ── #}
+<div class="headline">
+  <span class="label">Summary{% if narrative_ai_skipped %} <span class="ai-skipped">· automated summary unavailable</span>{% endif %}</span>
+  {% if narrative %}{{ narrative }}{% else %}
+    The 2022 vintage holds {{ total_value | currency }} of value on {{ portfolio.total_invested | currency }} invested across
+    {{ portfolio.deal_metrics | length }} companies — a {{ tvpi | moic }} total multiple, with {{ portfolio.total_distributions | currency }}
+    distributed to date.
+  {% endif %}
+</div>
+
+{# 3 ── How invested capital became value ── #}
+<h2>How invested capital became value</h2>
+<div class="chart-full"><img src="{{ bridge_chart_uri }}" alt="Value bridge"></div>
+
+{# 4 ── Performance over time ── #}
+<h2>Cash flow over time (J-curve)</h2>
+<div class="chart-full"><img src="{{ jcurve_chart_uri }}" alt="Cumulative net cash flow by year"></div>
+
+{# 5 ── Drivers ── #}
+<h2>Drivers</h2>
+<div class="chart-full"><img src="{{ top_holdings_chart_uri }}" alt="Largest holdings by current value"></div>
+<div class="charts-row">
+  <div class="chart-block"><img src="{{ industry_chart_uri }}" alt="Allocation by industry"></div>
+  <div class="chart-block"><img src="{{ stage_chart_uri }}" alt="Allocation by stage"></div>
+</div>
+
+{# 6 ── Realizations & concentration (each full-width so they're legible) ── #}
+<h2>Return multiple by deal</h2>
+<div class="chart-full"><img src="{{ moic_chart_uri }}" alt="MOIC by deal"></div>
+
+<h2>Realized vs. unrealized</h2>
+<div class="chart-full"><img src="{{ exit_chart_uri }}" alt="Realized distributions and unrealized value"></div>
+
+<h2>Concentration &middot; industry &times; stage</h2>
+<div class="chart-full"><img src="{{ heatmap_chart_uri }}" alt="Concentration by industry and stage"></div>
+
+{# 7 ── Line items (flows after the charts; no forced break → no half-empty pages) #}
+<h2>Portfolio companies</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Company</th><th>Stage</th><th>Industry</th>
+      <th class="num">Invested</th><th class="num">Current value</th>
+      <th class="num">MOIC</th><th class="num">IRR</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for deal in portfolio.deal_metrics %}
+    {% set s = (deal.status or '') | lower %}
+    {% set cls = 'exit' if 'exit' in s else ('active' if 'active' in s else 'other') %}
+    <tr class="row-{{ cls }}">
+      <td>{{ deal.company }}</td><td>{{ deal.stage }}</td><td>{{ deal.industry }}</td>
+      <td class="num">{{ deal.total_invested | currency }}</td>
+      <td class="num">{{ deal.residual_value | currency }}</td>
+      <td class="num">{{ moic_bar(deal.moic_computed) }}</td>
+      <td class="num">{{ deal.irr_computed | pct }}</td>
+      <td><span class="status status-{{ cls }}">{{ deal.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>Portfolio total</td><td></td><td></td>
+      <td class="num">{{ portfolio.total_invested | currency }}</td>
+      <td class="num">{{ portfolio.total_current_value | currency }}</td>
+      <td class="num">{{ portfolio.gross_moic | moic }}</td>
+      <td class="num">{{ portfolio.gross_irr | pct }}</td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+
+<p class="footnote">
+  <strong>Methodology:</strong> Fund-level figures aggregate all 2022-vintage companies. TVPI = (current value +
+  distributions) ÷ invested; MOIC = TVPI per company; DPI = distributions ÷ invested; RVPI = current value ÷ invested.
+  IRR is recomputed from dated yearly cash flows with residual value dated using the
+  <strong>{{ residual_convention | default('year_end') }}</strong> convention. Provided sheet figures are shown in
+  reconciliation, not here.
+</p>
+{% endblock %}

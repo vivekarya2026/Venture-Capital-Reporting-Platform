@@ -1,0 +1,205 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Global visible focus ring — never removed. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Financial / tabular numbers */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .label-text {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+}
+
+/* ---- Motion keyframes ---- */
+@keyframes ksc-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksc-list-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksc-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksc-bar-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ksc-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.reveal-on-mount {
+  animation: ksc-reveal var(--dur-small) var(--ease-smooth) both;
+}
+
+/* Staggered list entrance, capped to first ~12 rows */
+.stagger-item {
+  animation: ksc-list-in var(--dur-small) var(--ease-smooth) both;
+}
+.stagger-item:nth-child(1) { animation-delay: 0ms; }
+.stagger-item:nth-child(2) { animation-delay: 30ms; }
+.stagger-item:nth-child(3) { animation-delay: 60ms; }
+.stagger-item:nth-child(4) { animation-delay: 90ms; }
+.stagger-item:nth-child(5) { animation-delay: 120ms; }
+.stagger-item:nth-child(6) { animation-delay: 150ms; }
+.stagger-item:nth-child(7) { animation-delay: 180ms; }
+.stagger-item:nth-child(8) { animation-delay: 210ms; }
+.stagger-item:nth-child(9) { animation-delay: 240ms; }
+.stagger-item:nth-child(10) { animation-delay: 270ms; }
+.stagger-item:nth-child(11) { animation-delay: 300ms; }
+.stagger-item:nth-child(12) { animation-delay: 330ms; }
+.stagger-item:nth-child(n + 13) { animation-delay: 360ms; }
+
+.toast-in {
+  animation: ksc-toast var(--dur-small) var(--ease-smooth) both;
+}
+
+.hover-lift {
+  transition: transform var(--dur-small) var(--ease-smooth),
+    background-color var(--dur-micro) var(--ease-smooth),
+    border-color var(--dur-micro) var(--ease-smooth);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.progress-fill {
+  transition: width var(--dur-medium) var(--ease-smooth);
+}
+
+/* Chart bar grow-in (settles at scaleX(1) — no distortion at rest) */
+.bar-fill {
+  animation: ksc-bar-fill var(--dur-medium) var(--ease-smooth) both;
+  transform-origin: left center;
+}
+
+/* SVG path draw-on-mount (J-curve). pathLength=1 normalizes the dash units. */
+@keyframes ksc-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-on-mount {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ksc-draw var(--dur-medium) var(--ease-smooth) forwards;
+}
+
+.spinner {
+  animation: ksc-spin 0.8s linear infinite;
+}
+
+/* Accordion expand */
+.accordion-body {
+  transition: max-height var(--dur-medium) var(--ease-smooth),
+    opacity var(--dur-small) var(--ease-smooth);
+  overflow: hidden;
+}
+
+/* ---- Reduced motion: disable transforms + animations, keep opacity ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-on-mount,
+  .stagger-item,
+  .toast-in,
+  .bar-fill {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .draw-on-mount {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .hover-lift:hover {
+    transform: none !important;
+  }
+}
+
+/* Scrollbar polish (dark) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

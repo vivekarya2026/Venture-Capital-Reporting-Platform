@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import moic_bar %}
+
+{% block title %}{{ investor.investor_name }} — {{ quarter }} Statement{% endblock %}
+
+{% block report_meta %}
+  {{ investor.investor_name }}<br>
+  {{ quarter }}<br>
+  {% if investor.entity_type %}{{ investor.entity_type }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="lead">{{ investor.investor_name }}</div>
+<div class="lead-sub">Investor Statement &middot; {{ quarter }} &middot; 2022 Vintage &middot; figures prorated by commitment share</div>
+
+{# 1 ── Headline: one hero figure (total value / TVPI) + supporting multiples ── #}
+<div class="kpi-hero">
+  <div class="kpi-primary">
+    <div class="k-label">Total value</div>
+    <div class="k-figure">{{ total_value | currency }}</div>
+    <div class="k-note">{{ tvpi | moic }} TVPI on {{ investor.total_paid_in | currency }} invested</div>
+  </div>
+  <div class="kpi-tiles">
+    <div class="kpi-tile"><div class="k-label">Net MOIC</div><div class="k-value">{{ investor.portfolio_moic | moic }}</div></div>
+    <div class="kpi-tile"><div class="k-label">Net IRR</div><div class="k-value">{{ investor.portfolio_irr | pct }}</div></div>
+    <div class="kpi-tile"><div class="k-label">DPI &middot; distributed</div><div class="k-value">{{ dpi | moic }}</div></div>
+    <div class="kpi-tile"><div class="k-label">RVPI &middot; unrealized</div><div class="k-value">{{ rvpi | moic }}</div></div>
+  </div>
+</div>
+
+{# 2 ── The lead, in words ── #}
+<div class="headline">
+  <span class="label">Summary{% if narrative_ai_skipped %} <span class="ai-skipped">· automated summary unavailable</span>{% endif %}</span>
+  {% if narrative %}{{ narrative }}{% else %}
+    {{ investor.investor_name }} holds {{ total_value | currency }} of value on {{ investor.total_paid_in | currency }} invested across
+    {{ investor.positions | length }} holding{{ '' if investor.positions | length == 1 else 's' }} — a {{ tvpi | moic }} total multiple,
+    with {{ investor.total_distributions | currency }} returned to date.
+  {% endif %}
+</div>
+
+{# 3 ── How value is composed ── #}
+<h2>Where your value comes from</h2>
+<div class="chart-full"><img src="{{ bridge_chart_uri }}" alt="Value bridge: paid in vs distributions and current value"></div>
+
+{# 4 ── Performance over time ── #}
+<h2>Cash flow over time</h2>
+<div class="chart-full"><img src="{{ jcurve_chart_uri }}" alt="Cumulative net cash flow by year"></div>
+
+{# 5 ── Drivers ── #}
+<h2>Drivers</h2>
+<div class="chart-full"><img src="{{ top_holdings_chart_uri }}" alt="Largest holdings by current value"></div>
+<div class="charts-row">
+  <div class="chart-block"><img src="{{ industry_chart_uri }}" alt="Allocation by industry"></div>
+  <div class="chart-block"><img src="{{ stage_chart_uri }}" alt="Allocation by stage"></div>
+</div>
+
+{# 6 ── Line items ── #}
+<h2>Holdings</h2>
+<table>
+  <caption>Prorated share = commitment ÷ company total invested. Deal fee disclosed, not deducted.</caption>
+  <thead>
+    <tr>
+      <th>Company</th><th>Industry</th>
+      <th class="num">Commitment</th><th class="num">Share</th>
+      <th class="num">Current value</th><th class="num">Distributions</th><th class="num">MOIC</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for pos in investor.positions %}
+    <tr>
+      <td>{{ pos.company }}</td><td>{{ pos.industry }}</td>
+      <td class="num">{{ pos.commitment | currency }}</td><td class="num">{{ pos.share | pct }}</td>
+      <td class="num">{{ pos.current_value | currency }}</td><td class="num">{{ pos.distributions | currency }}</td>
+      <td class="num">{{ moic_bar(pos.moic) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>Total</td><td></td>
+      <td class="num">{{ investor.total_paid_in | currency }}</td><td class="num">—</td>
+      <td class="num">{{ investor.total_current_value | currency }}</td>
+      <td class="num">{{ investor.total_distributions | currency }}</td>
+      <td class="num">{{ investor.portfolio_moic | moic }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<p class="footnote">
+  <strong>Methodology:</strong> Each holding is prorated as commitment ÷ company total invested, applied to that
+  company's residual value and cash flows. TVPI = (current value + distributions) ÷ invested; DPI = distributions ÷
+  invested; RVPI = current value ÷ invested; MOIC = TVPI per holding. IRR is recomputed from dated yearly cash flows;
+  residual value is dated using the <strong>{{ residual_convention | default('year_end') }}</strong> convention. Figures
+  are not net of any management fee or carry; the deal fee is disclosed where applicable.
+</p>
+{% endblock %}

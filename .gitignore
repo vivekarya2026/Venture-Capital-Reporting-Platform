@@ -1,0 +1,39 @@
+# ---- Secrets & local config (never commit) ----
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- Node / web build ----
+node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+
+# ---- Local database (holds Fernet-encrypted secrets at rest) ----
+kstreet.db
+*.sqlite
+*.sqlite3
+
+# ---- Generated output (investor PDFs, uploads, batch runs — may contain real data) ----
+output/
+
+# ---- Real / client data (synthetic sample_workbook*.xlsx is committed instead) ----
+KSC_real.xlsx
+KSC_-_Performance_Reporting*.xlsx
+*Assessment*.xlsx
+
+# ---- OS / editor ----
+.DS_Store
+.idea/
+.vscode/
+*.swp

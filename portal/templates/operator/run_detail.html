@@ -1,0 +1,118 @@
+{% extends "operator/base.html" %}
+{% block title %}{% if failed %}Validation failed{% else %}{{ quarter.label }}{% endif %}{% endblock %}
+{% block content %}
+<div class="op-detail">
+  <a class="op-back" href="/dashboard">← Dashboard</a>
+
+  {% if failed %}
+  <section class="op-card">
+    <span class="op-badge op-badge-failed">Validation failed</span>
+    <h1>{{ quarter_label }} — not generated</h1>
+    <p class="op-subtle">The run was blocked before any statement was produced.
+      Fix the flagged item(s) in the workbook and generate again.</p>
+    {% if validation_failures %}
+    <table class="op-table op-table-failures">
+      <thead><tr><th>Deal</th><th>Check</th><th>Workbook</th><th>Computed</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for f in validation_failures %}
+        <tr>
+          <td>{{ f.deal }}</td>
+          <td class="op-mono">{{ f.check }}</td>
+          <td class="op-num">{{ f.workbook_value }}</td>
+          <td class="op-num">{{ f.computed_value }}</td>
+          <td class="op-failure-msg">{{ f.message }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <pre class="op-error-pre">{{ error }}</pre>
+    {% endif %}
+  </section>
+
+  {% else %}
+  {% if just_published %}
+  <p class="op-alert op-alert-success">Published. Investors can now sign in and download {{ quarter.label }}.</p>
+  {% endif %}
+
+  <section class="op-card">
+    <div class="op-detail-head">
+      <div>
+        <p class="op-subtle op-eyebrow">{{ quarter.label }} · as of {{ quarter.as_of_date }}</p>
+        <h1>Run results</h1>
+      </div>
+      {% if quarter.is_published %}
+        <span class="op-badge op-badge-published">Published</span>
+      {% else %}
+        <span class="op-badge op-badge-ready">Ready to publish</span>
+      {% endif %}
+    </div>
+
+    <div class="op-metrics">
+      <div class="op-metric">
+        <span class="op-metric-val">{{ statement_count }}</span>
+        <span class="op-metric-label">Investor statements</span>
+      </div>
+      <div class="op-metric">
+        <span class="op-metric-val">{{ 'Yes' if syndicate_available else 'No' }}</span>
+        <span class="op-metric-label">Syndicate report</span>
+      </div>
+      <div class="op-metric">
+        <span class="op-metric-val op-ok">Passed</span>
+        <span class="op-metric-label">Validation</span>
+      </div>
+    </div>
+
+    <div class="op-actions">
+      {% if syndicate_available %}
+        <a class="op-btn-secondary" href="/dashboard/preview/syndicate/{{ quarter.id }}" target="_blank" rel="noopener">
+          Preview syndicate report
+        </a>
+      {% endif %}
+      {% if not quarter.is_published %}
+        <button class="btn-primary op-btn op-btn-inline" id="publish-trigger">Publish to portal</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="op-card">
+    <h2 class="op-h2">Statements ({{ statement_count }})</h2>
+    {% if statements %}
+    <table class="op-table">
+      <thead><tr><th>Investor</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+        {% for s in statements %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td class="op-subtle">{{ s.email }}</td>
+          <td><a class="op-link" href="/dashboard/preview/statement/{{ s.id }}" target="_blank" rel="noopener">Preview →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="op-subtle">No statements were produced for this quarter.</p>
+    {% endif %}
+  </section>
+
+  {% if not quarter.is_published %}
+  <div class="op-dialog-overlay" id="publish-dialog" hidden>
+    <div class="op-dialog" role="dialog" aria-modal="true" aria-labelledby="pub-title">
+      <h2 id="pub-title">Publish {{ quarter.label }}?</h2>
+      <p>This makes statements visible to <strong>{{ statement_count }}</strong>
+         investor(s) through the portal. This action cannot be undone.</p>
+      <form method="post" action="/dashboard/publish">
+        <input type="hidden" name="quarter_id" value="{{ quarter.id }}">
+        <div class="op-dialog-actions">
+          <button type="button" class="op-btn-secondary" id="publish-cancel">Cancel</button>
+          <button type="submit" class="btn-primary op-btn op-btn-inline" data-busy-label="Publishing…">
+            Confirm publish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

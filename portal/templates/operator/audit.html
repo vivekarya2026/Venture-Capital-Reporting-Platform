@@ -1,0 +1,27 @@
+{% extends "operator/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="op-detail">
+  <a class="op-back" href="/dashboard">← Dashboard</a>
+  <section class="op-card">
+    <h1>Audit log</h1>
+    {% if logs %}
+    <table class="op-table">
+      <thead><tr><th>When (UTC)</th><th>Action</th><th>Actor</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="op-nowrap op-subtle">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="op-badge op-badge-{{ 'published' if log.action == 'publish' else 'run' }}">{{ log.action }}</span></td>
+          <td class="op-subtle">{{ log.actor }}</td>
+          <td>{% if log.detail %}<pre class="op-detail-cell">{{ log.detail }}</pre>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="op-subtle">No audit entries yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}K Street Capital{% endblock %}</title>
+  <style>
+    /* ── Fonts: bundled Inter + JetBrains Mono (same as the web app) ── */
+    {% if brand.fonts_base %}
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: url('{{ brand.fonts_base }}/Inter-Regular.ttf'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; src: url('{{ brand.fonts_base }}/Inter-Medium.ttf'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: url('{{ brand.fonts_base }}/Inter-SemiBold.ttf'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; src: url('{{ brand.fonts_base }}/Inter-SemiBold.ttf'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; src: url('{{ brand.fonts_base }}/JetBrainsMono-Regular.ttf'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600; src: url('{{ brand.fonts_base }}/JetBrainsMono-SemiBold.ttf'); }
+    {% endif %}
+
+    /* ── Brand tokens (mirror of the web design system; paper variant) ── */
+    :root {
+      --accent: {{ brand.accent | default('#84CC16') }};
+      --accent-text: {{ brand.accent_text | default('#4D7C0F') }};
+      --accent-wash: {{ brand.accent_wash | default('#F0FDD4') }};
+      --ink: {{ brand.ink | default('#18181B') }};
+      --muted: {{ brand.muted | default('#52525B') }};
+      --faint: {{ brand.faint | default('#A1A1AA') }};
+      --paper: {{ brand.paper | default('#FFFFFF') }};
+      --paper-alt: {{ brand.paper_alt | default('#FAFAFA') }};
+      --hairline: {{ brand.hairline | default('#E4E4E7') }};
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: {{ brand.font_display | default("'Helvetica Neue', Helvetica, Arial, sans-serif") | safe }};
+      font-size: 9.5pt;
+      color: var(--ink);
+      line-height: 1.5;
+      background: var(--paper);
+    }
+
+    /* ── Brand header: inline wordmark + lime keyline ── */
+    .brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2pt solid var(--accent);
+      padding-bottom: 8pt;
+      margin-bottom: 14pt;
+    }
+    .brand-logo svg { height: 22pt; width: auto; display: block; }
+    .brand-name { font-size: 16pt; font-weight: 700; color: var(--ink); letter-spacing: 0.01em; }
+    .brand-sub { font-size: 7pt; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; margin-top: 2pt; }
+    .report-meta { text-align: right; font-size: 8pt; color: var(--muted); line-height: 1.45; }
+
+    /* ── Section headings: compact, tracked, lime underline ── */
+    h2 {
+      font-size: 8.5pt; font-weight: 700; color: var(--ink);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      border-bottom: 0.75pt solid var(--accent);
+      padding-bottom: 3pt; margin: 12pt 0 6pt;
+      break-after: avoid;
+    }
+    .lead {
+      font-size: 18pt; font-weight: 700; color: var(--ink);
+      letter-spacing: 0.01em; margin-bottom: 1pt;
+    }
+    .lead-sub { font-size: 8.5pt; color: var(--muted); margin-bottom: 9pt; }
+
+    /* ── KPI hero band (rule of three: one hero figure + supporting tiles) ── */
+    .kpi-hero {
+      display: flex; gap: 10pt; align-items: stretch;
+      margin-bottom: 11pt; break-inside: avoid;
+    }
+    .kpi-primary {
+      flex: 0 0 41%;
+      background: var(--accent-wash);
+      border: 1pt solid var(--accent);
+      border-left: 3pt solid var(--accent);
+      border-radius: {{ brand.radius | default('11pt') }};
+      padding: 10pt 12pt;
+    }
+    .kpi-primary .k-label { font-size: 6.5pt; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.1em; }
+    .kpi-primary .k-figure {
+      font-size: 25pt; font-weight: 700; color: var(--ink); line-height: 1.05; margin-top: 3pt;
+      font-family: {{ brand.font_mono | default("Menlo, 'SF Mono', monospace") | safe }}; font-feature-settings: "tnum" 1;
+    }
+    .kpi-primary .k-note { font-size: 8pt; color: var(--muted); margin-top: 4pt; }
+    .kpi-tiles { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6pt; }
+    .kpi-tile {
+      background: var(--paper-alt); border: 1pt solid var(--hairline);
+      border-top: 2pt solid var(--accent); border-radius: {{ brand.radius | default('11pt') }};
+      padding: 6pt 8pt;
+    }
+    .kpi-tile .k-label { font-size: 6pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .kpi-tile .k-value {
+      font-size: 13pt; font-weight: 600; color: var(--ink); margin-top: 2pt;
+      font-family: {{ brand.font_mono | default("Menlo, 'SF Mono', monospace") | safe }}; font-feature-settings: "tnum" 1;
+    }
+
+    /* ── Headline callout (the story lead) ── */
+    .headline {
+      background: var(--paper-alt); border-left: 2.5pt solid var(--accent);
+      border-radius: 4pt; padding: 8pt 11pt; margin: 0 0 4pt;
+      font-size: 9.5pt; color: var(--ink); line-height: 1.55; break-inside: avoid;
+    }
+    .headline .label { font-size: 6pt; color: var(--accent-text); text-transform: uppercase; letter-spacing: 0.12em; display: block; margin-bottom: 3pt; }
+    .ai-skipped { font-style: italic; color: var(--muted); font-size: 7.5pt; }
+
+    /* ── Charts ── */
+    .chart-full { margin: 4pt 0 2pt; break-inside: avoid; }
+    .chart-full img { width: 100%; height: auto; }
+    .charts-row { display: flex; gap: 14pt; margin: 4pt 0 2pt; break-inside: avoid; }
+    .chart-block { flex: 1; min-width: 0; }
+    .chart-block img { width: 100%; height: auto; }
+
+    /* ── Tables (tightened) ── */
+    table { width: 100%; border-collapse: collapse; font-size: 8pt; margin-bottom: 8pt; }
+    thead th {
+      background: var(--paper-alt); color: var(--ink); padding: 5pt 7pt; text-align: left;
+      font-size: 7pt; text-transform: uppercase; letter-spacing: 0.04em;
+      border-bottom: 1.25pt solid var(--accent);
+    }
+    tbody tr:nth-child(even) { background: var(--paper-alt); }
+    tbody td { padding: 4pt 7pt; border-bottom: 0.5pt solid var(--hairline); }
+    tfoot td { padding: 5pt 7pt; font-weight: 700; border-top: 1.25pt solid var(--accent); }
+    .num { text-align: right; font-family: {{ brand.font_mono | default("Menlo, 'SF Mono', monospace") | safe }}; font-feature-settings: "tnum" 1; }
+    caption { text-align: left; font-size: 7pt; color: var(--muted); margin-bottom: 5pt; caption-side: top; }
+
+    /* ── Status pills (Active / Exit colour-coding) ── */
+    .status {
+      display: inline-block; padding: 1.5pt 7pt; border-radius: 9999px;
+      font-size: 6.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .status-active { background: var(--accent-wash); color: var(--accent-text); }       /* lime */
+    .status-exit   { background: #DBEAFE; color: #1D4ED8; }                              /* blue = realized */
+    .status-other  { background: var(--paper-alt); color: var(--muted); }
+    /* tint the whole row subtly by status so the table scans at a glance */
+    tbody tr.row-active td { background: rgba(132, 204, 22, 0.06); }
+    tbody tr.row-exit td   { background: rgba(37, 99, 235, 0.06); }
+
+    /* ── Inline MOIC mini-bar ── */
+    .moic-cell { display: flex; align-items: center; gap: 5pt; justify-content: flex-end; }
+    .moic-track { position: relative; width: 34pt; height: 5pt; background: var(--hairline); border-radius: 3pt; overflow: hidden; }
+    .moic-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .moic-fill.below { background: var(--faint); }
+    .moic-num { font-family: {{ brand.font_mono | default("Menlo, 'SF Mono', monospace") | safe }}; font-feature-settings: "tnum" 1; min-width: 26pt; text-align: right; }
+
+    /* ── Footnote / disclaimer ── */
+    .footnote { font-size: 7pt; color: var(--muted); margin-top: 8pt; line-height: 1.5; }
+    .disclaimer {
+      margin-top: 16pt; padding-top: 8pt; border-top: 0.75pt solid var(--hairline);
+      font-size: 6.5pt; color: var(--faint); line-height: 1.45;
+    }
+
+    .page-break { page-break-after: always; }
+
+    @page {
+      size: letter;
+      margin: 0.5in 0.5in 0.65in;
+      font-family: {{ brand.font_display | default("'Helvetica Neue', Arial, sans-serif") | safe }};
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-size: 6.5pt; color: var(--faint);
+      }
+      @bottom-left {
+        content: "K Street Capital — confidential";
+        font-size: 6.5pt; color: var(--faint);
+      }
+    }
+  </style>
+  {% block extra_styles %}{% endblock %}
+</head>
+<body>
+  <div class="brand-header">
+    {% if brand.logo_svg_dark %}
+      <div class="brand-logo">{{ brand.logo_svg_dark | safe }}</div>
+    {% else %}
+      <div>
+        <div class="brand-name">K Street Capital</div>
+        <div class="brand-sub">Venture Reporting</div>
+      </div>
+    {% endif %}
+    <div class="report-meta">{% block report_meta %}{% endblock %}</div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+  <div class="disclaimer">
+    {% block disclaimer %}
+    This report is confidential and intended solely for the named recipient. It does not
+    constitute an offer to sell or solicitation of an offer to buy any security. Past performance
+    is not indicative of future results. IRR and MOIC figures are calculated on the basis
+    described in the methodology footnote and may differ from other calculations.
+    {% endblock %}
+  </div>
+</body>
+</html>

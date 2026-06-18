@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Operator Dashboard{% endblock %} — K Street Capital</title>
+  <link rel="stylesheet" href="/static/css/portal.css">
+  <link rel="stylesheet" href="/static/css/operator.css">
+</head>
+<body class="op-body">
+  <header class="brand-header op-topbar">
+    <a class="brand-name op-wordmark" href="/dashboard">K Street Capital</a>
+    <nav class="op-nav">
+      {% if current_quarter %}<span class="op-quarter">{{ current_quarter }}</span>{% endif %}
+      <a href="/dashboard">Dashboard</a>
+      <a href="/dashboard/audit">Audit Log</a>
+      <a href="/dashboard/logout" class="logout-link">Sign out</a>
+    </nav>
+  </header>
+  <main class="op-main">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/js/operator.js"></script>
+</body>
+</html>

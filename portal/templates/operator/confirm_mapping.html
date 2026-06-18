@@ -1,0 +1,56 @@
+{% extends "operator/base.html" %}
+{% block title %}Confirm column mapping{% endblock %}
+{% block content %}
+<div class="op-detail">
+  <a class="op-back" href="/dashboard">← Dashboard</a>
+
+  <section class="op-card">
+    <span class="op-badge op-badge-run">Auto-mapped</span>
+    <h1>Confirm column mapping — {{ quarter_label }}</h1>
+    <p class="op-subtle">Your workbook's headers didn't match the expected names, so Claude
+      proposed the mapping below. Review each field, correct any dropdown that's wrong, then
+      confirm. Nothing is generated until you confirm. Low-confidence guesses are flagged.</p>
+
+    <form method="post" action="/dashboard/generate/confirm" data-busy-form>
+      <input type="hidden" name="workbook_path" value="{{ workbook_path }}">
+      <input type="hidden" name="quarter_label" value="{{ quarter_label }}">
+      <input type="hidden" name="as_of_date" value="{{ as_of_date }}">
+      <input type="hidden" name="sheet_keys" value="{{ sheet_keys }}">
+
+      {% for p in proposals %}
+      <h2 class="op-h2" style="margin-top:24px;">Sheet: {{ p.sheet_name }}
+        <span class="op-subtle">(headers on row {{ p.header_row_index }})</span></h2>
+      <input type="hidden" name="header_row__{{ p.key }}" value="{{ p.header_row_index }}">
+      <table class="op-table">
+        <thead><tr><th>Required field</th><th>Workbook column</th><th></th></tr></thead>
+        <tbody>
+          {% for f in p.fields %}
+          <tr>
+            <td>{{ f.name }}</td>
+            <td>
+              <select name="col__{{ p.key }}__{{ f.index }}" class="op-map-select">
+                <option value="-1" {{ 'selected' if f.proposed < 0 else '' }}>— not present —</option>
+                {% for idx, header in p.columns %}
+                <option value="{{ idx }}" {{ 'selected' if idx == f.proposed else '' }}>
+                  [{{ idx }}] {{ header }}
+                </option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>{% if f.low %}<span class="op-badge op-badge-ready">review</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endfor %}
+
+      <div class="op-actions" style="margin-top:24px;">
+        <a class="op-btn-secondary" href="/dashboard">Cancel</a>
+        <button type="submit" class="btn-primary op-btn op-btn-inline" data-busy-label="Generating…">
+          Confirm &amp; generate
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

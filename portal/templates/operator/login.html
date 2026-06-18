@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operator Sign-in — K Street Capital</title>
+  <link rel="stylesheet" href="/static/css/portal.css">
+  <link rel="stylesheet" href="/static/css/operator.css">
+</head>
+<body>
+  <header class="brand-header">
+    <span class="brand-name">K Street Capital</span>
+  </header>
+  <main class="login-container">
+    <h1>Operator sign-in</h1>
+    <p>Enter the operator key to access the reporting dashboard.</p>
+    {% if error %}<p class="op-alert op-alert-error">{{ error }}</p>{% endif %}
+    <form method="post" action="/dashboard/login">
+      <div class="form-group">
+        <label for="api_key">Operator key</label>
+        <input type="password" id="api_key" name="api_key" autocomplete="off" autofocus required>
+      </div>
+      <button type="submit" class="btn-primary">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

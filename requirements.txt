@@ -1,0 +1,27 @@
+# Generated from pyproject.toml — for environments without uv
+# Install: pip install -r requirements.txt
+openpyxl>=3.1
+numpy-financial>=1.0
+matplotlib>=3.8             # server-side allocation charts (Agg backend)
+weasyprint>=61.0
+jinja2>=3.1
+pydantic[email]>=2.0
+pydantic-settings>=2.0
+fastapi>=0.111
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+aiosqlite>=0.20
+greenlet>=3.0                # required by SQLAlchemy async
+python-dotenv>=1.0
+itsdangerous>=2.1
+python-multipart>=0.0.9     # form/file upload for the operator dashboard
+resend>=0.8
+cryptography>=42.0
+openai>=1.0              # OpenAI-compatible LLM transport (Local LM Studio, OpenAI, Google)
+anthropic>=0.39          # Anthropic adapter for the LLM provider layer
+httpx>=0.27              # Tavily web-search client (also FastAPI's test transport)
+
+# Dev
+pytest>=8.0
+pytest-asyncio>=0.23
+ruff>=0.4
