@@ -10,9 +10,17 @@ class Settings(BaseSettings):
     database_url: str = Field("sqlite+aiosqlite:///./kstreet.db")
     portal_base_url: str = Field("http://localhost:8000")
 
-    resend_api_key: str = Field(..., description="Resend API key for magic-link emails")
+    resend_api_key: str | None = Field(None, description="Resend API key for magic-link emails (Scale feature; optional)")
     email_from: str = Field("reporting@kstreetcapital.com")
     magic_link_ttl_seconds: int = Field(900)  # 15 minutes
+
+    # Public-deployment gate. When app_password is set, an HTTP Basic Auth
+    # middleware protects every route (except /health) — the browser then
+    # auto-resends the credentials to the same-origin SPA + operator API, so no
+    # frontend change is needed. Unset (the local default) means no gate, so the
+    # local single-operator UX is unchanged.
+    app_username: str = Field("operator", description="Basic-auth username for a public deploy")
+    app_password: str | None = Field(None, description="Basic-auth password; unset disables the gate (local default)")
 
     output_dir: str = Field("./output")
     encryption_key: str = Field(..., description="Fernet key for encrypting secrets at rest")

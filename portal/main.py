@@ -10,19 +10,57 @@ Surfaces:
 """
 from __future__ import annotations
 
+import base64
+import secrets as _secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from .config import settings
 from .database import init_db
 from .routes import ai, auth, email_delivery, operator, operator_ui, statements
 
 SPA_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
+
+
+class BasicAuthMiddleware(BaseHTTPMiddleware):
+    """Single shared-credential HTTP Basic Auth over the whole app.
+
+    Enabled only when ``settings.app_password`` is set (i.e. a public deploy);
+    local runs leave it unset and are unaffected. ``/health`` stays open so the
+    hosting platform's health check still passes. Because Basic Auth credentials
+    are cached by the browser per origin, the SPA's same-origin fetches to
+    ``/operator/*`` carry them automatically — no frontend change needed.
+    """
+
+    def __init__(self, app, username: str, password: str):
+        super().__init__(app)
+        self._user = username
+        self._pass = password
+
+    async def dispatch(self, request, call_next):
+        if request.url.path == "/health":
+            return await call_next(request)
+        header = request.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                user, _, pw = base64.b64decode(header[6:]).decode("utf-8").partition(":")
+            except Exception:
+                user, pw = "", ""
+            ok_user = _secrets.compare_digest(user, self._user)
+            ok_pass = _secrets.compare_digest(pw, self._pass)
+            if ok_user and ok_pass:
+                return await call_next(request)
+        return Response(
+            content="Authentication required.",
+            status_code=401,
+            headers={"WWW-Authenticate": 'Basic realm="K Street Reporting"'},
+        )
 
 
 @asynccontextmanager
@@ -46,6 +84,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Public-deploy gate: added last → runs outermost (before routes). No-op locally
+# (app_password unset). See BasicAuthMiddleware above.
+if settings.app_password:
+    app.add_middleware(
+        BasicAuthMiddleware,
+        username=settings.app_username,
+        password=settings.app_password,
+    )
 
 app.mount("/static", StaticFiles(directory="portal/static"), name="static")
 

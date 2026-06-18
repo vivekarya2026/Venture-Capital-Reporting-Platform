@@ -1,0 +1,29 @@
+# Keep the build context small and never bake secrets/artifacts into the image.
+.git/
+.env
+.env.*
+!.env.example
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / build artifacts (the SPA is rebuilt inside the image)
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+
+# Local data / generated output / DB (not shipped)
+output/
+*.db
+*.sqlite
+*.sqlite3
+*.xlsx
+
+# Not needed at runtime
+tests/
+project-documentation/
+scripts/
+README.md
